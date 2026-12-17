@@ -492,10 +492,11 @@ const sound=()=>{if(!hasVid||!vid.muted)return;if(navigator.userActivation&&!nav
   vid.muted=false;if(run)vid.play().catch(()=>{vid.muted=true;vid.play().catch(()=>{})})};
 ['pointerup','touchend','click','keydown'].forEach(ev=>addEventListener(ev,sound,{capture:true,passive:true}));
 vid.addEventListener('volumechange',()=>{snd.hidden=!hasVid||!vid.muted});
+const tryLoud=()=>{if(!vid.muted||!run)return;vid.muted=false;vid.play().catch(()=>{});setTimeout(()=>{if(vid.paused&&run){vid.muted=true;vid.play().catch(()=>{})}},300)};
 tap.addEventListener('click',()=>{run=true;setBtn();vid.muted=false;vid.play().catch(()=>{});tap.hidden=true});
 vid.addEventListener('playing',()=>{tap.hidden=true});
 document.querySelector('.tl').addEventListener('click',e=>{const c=e.target.closest('.clip');if(!c)return;t=+c.dataset.a;if(hasVid)vid.currentTime=t*k;show()});
-const ready=()=>{if(hasVid||!isFinite(vid.duration)||!vid.duration)return;hasVid=true;k=vid.duration/S;view.classList.add('has-video');snd.hidden=!vid.muted;run=true;setBtn();ruler();sync();setTimeout(()=>{if(vid.paused)tap.hidden=false},1500)};
+const ready=()=>{if(hasVid||!isFinite(vid.duration)||!vid.duration)return;hasVid=true;k=vid.duration/S;view.classList.add('has-video');run=true;setBtn();ruler();sync();tryLoud();setTimeout(()=>{if(vid.paused)tap.hidden=false},1500)};
 vid.addEventListener('loadedmetadata',ready);if(vid.readyState>0)ready();
 const io=new IntersectionObserver(e=>{vis=e[0].isIntersecting;sync()});
 io.observe(view);
