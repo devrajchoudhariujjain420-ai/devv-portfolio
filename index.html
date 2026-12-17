@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script>{let m='dark';try{m=localStorage.getItem('theme')||m}catch(e){}document.documentElement.dataset.theme=m}</script>
+<script>{let m='dark';try{m=localStorage.getItem('theme')||m}catch(e){}document.documentElement.dataset.theme=m;document.documentElement.classList.add('gated')}</script>
 <title>Devv Choudhary Portfolio</title>
 <meta name="description" content="Devv Choudhary, video editor for reels, Shorts and motion graphics. Two first prizes, 50+ videos edited, 3 years of experience.">
 <meta property="og:title" content="Devv Choudhary, video editor">
@@ -47,6 +47,30 @@ html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!
 </style>
 </head>
 <body id="top">
+<style>
+.gate{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:24px;text-align:center;color:#f3efe9;background:#0f0e0e;overflow:hidden;opacity:0;visibility:hidden;transition:opacity .8s ease,visibility .8s}
+html.gated .gate{opacity:1;visibility:visible}
+.gate::before{content:"";position:absolute;inset:-40px;z-index:-1;background:url(showreel-poster.jpg) center/cover;filter:blur(22px) brightness(.32)}
+html.gated,html.gated body{overflow:hidden}
+html.gated .ch,html.gated .mon,html.gated .deck>*{animation-play-state:paused}
+.gate>div{display:grid;gap:22px;justify-items:center}
+.gate h2{font:700 clamp(44px,9vw,120px)/.95 'Bodoni Moda',Georgia,serif;letter-spacing:-.035em;color:#fff}
+.gate h2 i{font-style:normal;color:#ff5c57}
+.gate p{color:#c9c2bb;font-size:clamp(17px,1.6vw,21px)}
+.gate button{display:flex;align-items:center;gap:12px;min-height:60px;padding:0 34px;border:0;border-radius:999px;background:#d4202a;color:#fff;font:600 20px 'Public Sans',sans-serif;cursor:pointer;transition:scale .2s,background .2s}
+.gate button:hover{background:#e52b35}.gate button:active{scale:.96}
+.gate button:focus-visible{outline:3px solid #fff;outline-offset:4px}
+.gate small{color:#9e978f;font-size:14px}
+</style>
+<div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gateName">
+  <div>
+    <h2 id="gateName">Devv Choudhary<i>.</i></h2>
+    <p>Video editor &amp; motion graphics</p>
+    <button id="enter" type="button"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>Enter</button>
+    <small>Best with sound on</small>
+  </div>
+</div>
+<script>{const b=document.getElementById('enter');b.focus({preventScroll:true});b.addEventListener('click',()=>{window.__entered=true;document.documentElement.classList.remove('gated');dispatchEvent(new Event('site-enter'))})}</script>
 <!-- EDIT HERE
   WhatsApp: 919425093015 is in every wa.me link (nav, pricing, contact). Email: devvchoudhari2010@gmail.com (contact section).
   Portrait: save your photo as portrait.jpg in the same folder as this file.
@@ -492,11 +516,12 @@ const sound=()=>{if(!hasVid||!vid.muted)return;if(navigator.userActivation&&!nav
   vid.muted=false;if(run)vid.play().catch(()=>{vid.muted=true;vid.play().catch(()=>{})})};
 ['pointerup','touchend','click','keydown'].forEach(ev=>addEventListener(ev,sound,{capture:true,passive:true}));
 vid.addEventListener('volumechange',()=>{snd.hidden=!hasVid||!vid.muted});
-const tryLoud=()=>{if(!vid.muted||!run)return;vid.muted=false;vid.play().catch(()=>{});setTimeout(()=>{if(vid.paused&&run){vid.muted=true;vid.play().catch(()=>{})}},300)};
+const loud=()=>{if(!hasVid)return;vid.currentTime=0;t=0;run=true;setBtn();vid.muted=false;vid.play().catch(()=>{vid.muted=true;vid.play().catch(()=>{})})};
+addEventListener('site-enter',()=>{loud();lenis?.start()});
 tap.addEventListener('click',()=>{run=true;setBtn();vid.muted=false;vid.play().catch(()=>{});tap.hidden=true});
 vid.addEventListener('playing',()=>{tap.hidden=true});
 document.querySelector('.tl').addEventListener('click',e=>{const c=e.target.closest('.clip');if(!c)return;t=+c.dataset.a;if(hasVid)vid.currentTime=t*k;show()});
-const ready=()=>{if(hasVid||!isFinite(vid.duration)||!vid.duration)return;hasVid=true;k=vid.duration/S;view.classList.add('has-video');run=true;setBtn();ruler();sync();tryLoud();setTimeout(()=>{if(vid.paused)tap.hidden=false},1500)};
+const ready=()=>{if(hasVid||!isFinite(vid.duration)||!vid.duration)return;hasVid=true;k=vid.duration/S;view.classList.add('has-video');run=true;setBtn();ruler();sync();if(window.__entered)loud();setTimeout(()=>{if(vid.paused)tap.hidden=false},1500)};
 vid.addEventListener('loadedmetadata',ready);if(vid.readyState>0)ready();
 const io=new IntersectionObserver(e=>{vis=e[0].isIntersecting;sync()});
 io.observe(view);
@@ -552,6 +577,7 @@ if(!calm&&window.gsap&&window.ScrollTrigger){
   gsap.registerPlugin(ScrollTrigger);
   if(window.Lenis){
     lenis=new Lenis({lerp:.09});
+    if(!window.__entered)lenis.stop();
     lenis.on('scroll',ScrollTrigger.update);
     gsap.ticker.add(s=>lenis.raf(s*1000));gsap.ticker.lagSmoothing(0);
     document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{const hr=a.getAttribute('href');if(hr.length<2)return;const el=document.querySelector(hr);if(!el)return;e.preventDefault();lenis.scrollTo(el,{offset:-76,duration:1.4})}));
